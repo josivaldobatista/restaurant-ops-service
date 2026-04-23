@@ -46,19 +46,97 @@ Cada etapa possui regras e estados bem definidos.
 ---
 
 ## 📦 Estrutura do Projeto (base)
-
+```
 com.jfb.restaurantops
- ├── config
- ├── controller
- ├── service
- ├── domain
- │    ├── model
- │    ├── repository
- │    └── enums
- ├── dto
- ├── mapper
- ├── exception
- └── util
+├── common
+│   ├── api
+│   ├── exception
+│   └── model
+├── config
+├── auth
+│   ├── api
+│   │   ├── request
+│   │   └── response
+│   ├── application
+│   ├── domain
+│   │   ├── model
+│   │   ├── repository
+│   │   └── service
+│   ├── infrastructure
+│   │   └── security
+│   └── mapper
+├── user
+│   ├── api
+│   │   ├── request
+│   │   └── response
+│   ├── application
+│   ├── domain
+│   │   ├── model
+│   │   ├── repository
+│   │   └── enums
+│   ├── infrastructure
+│   │   └── persistence
+│   └── mapper
+├── product
+│   ├── api
+│   │   ├── request
+│   │   └── response
+│   ├── application
+│   ├── domain
+│   │   ├── model
+│   │   ├── repository
+│   │   └── enums
+│   ├── infrastructure
+│   │   └── persistence
+│   └── mapper
+├── table
+│   ├── api
+│   │   ├── request
+│   │   └── response
+│   ├── application
+│   ├── domain
+│   │   ├── model
+│   │   ├── repository
+│   │   └── enums
+│   ├── infrastructure
+│   │   └── persistence
+│   └── mapper
+├── order
+│   ├── api
+│   │   ├── request
+│   │   └── response
+│   ├── application
+│   ├── domain
+│   │   ├── model
+│   │   ├── repository
+│   │   ├── enums
+│   │   └── service
+│   ├── infrastructure
+│   │   └── persistence
+│   └── mapper
+├── payment
+│   ├── api
+│   │   ├── request
+│   │   └── response
+│   ├── application
+│   ├── domain
+│   │   ├── model
+│   │   ├── repository
+│   │   └── enums
+│   ├── infrastructure
+│   │   └── persistence
+│   └── mapper
+└── receipt
+    ├── api
+    │   ├── request
+    │   └── response
+    ├── application
+    ├── domain
+    │   ├── model
+    │   └── service
+    ├── infrastructure
+    └── mapper
+```
 
 ---
 
