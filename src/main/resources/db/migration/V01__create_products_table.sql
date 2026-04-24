@@ -1,4 +1,4 @@
--- V01__create_products_table.sql
+-- V01__create_products_table
 
 CREATE TABLE products
 (

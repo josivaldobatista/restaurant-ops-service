@@ -12,25 +12,25 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class ProductRepositoryAdapter implements ProductRepository {
 
-    private final ProductPersistenceRepository jpaRepository;
+    private final ProductPersistenceRepository productPersistenceRepository;
 
     @Override
     public Product save(Product product) {
-        return jpaRepository.save(product);
+        return productPersistenceRepository.save(product);
     }
 
     @Override
     public Optional<Product> findById(Long id) {
-        return jpaRepository.findById(id);
+        return productPersistenceRepository.findById(id);
     }
 
     @Override
     public List<Product> findAll() {
-        return jpaRepository.findAll();
+        return productPersistenceRepository.findAll();
     }
 
     @Override
     public boolean existsByNameIgnoreCase(String name) {
-        return jpaRepository.existsByNameIgnoreCase(name);
+        return productPersistenceRepository.existsByNameIgnoreCase(name);
     }
 }
