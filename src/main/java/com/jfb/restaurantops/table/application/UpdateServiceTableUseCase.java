@@ -21,13 +21,13 @@ public class UpdateServiceTableUseCase {
     @Transactional
     public ServiceTableResponse execute(Long id, UpdateServiceTableRequest request) {
         ServiceTable diningTable = diningTableRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Dining table not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Service table not found."));
 
         boolean anotherTableAlreadyUsesNumber = diningTableRepository.existsByNumber(request.number())
                 && !diningTable.getNumber().equals(request.number());
 
         if (anotherTableAlreadyUsesNumber) {
-            throw new BusinessException("A dining table with this number already exists.");
+            throw new BusinessException("A service table with this number already exists.");
         }
 
         diningTable.update(request.number(), request.capacity());

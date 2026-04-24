@@ -20,7 +20,7 @@ public class UpdateServiceTableStatusUseCase {
     @Transactional
     public ServiceTableResponse execute(Long id, UpdateServiceTableStatusRequest request) {
         ServiceTable diningTable = diningTableRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Dining table not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Service table not found."));
 
         diningTable.updateStatus(request.status());
 
