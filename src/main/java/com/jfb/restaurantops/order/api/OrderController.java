@@ -4,10 +4,13 @@ import com.jfb.restaurantops.order.api.request.AddItemToOrderRequest;
 import com.jfb.restaurantops.order.api.request.CreateOrderRequest;
 import com.jfb.restaurantops.order.api.response.OrderResponse;
 import com.jfb.restaurantops.order.application.*;
+import com.jfb.restaurantops.order.domain.enums.OrderStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/orders")
@@ -21,6 +24,7 @@ public class OrderController {
     private final MarkOrderAsReadyUseCase markOrderAsReadyUseCase;
     private final FinishOrderUseCase finishOrderUseCase;
     private final CancelOrderUseCase cancelOrderUseCase;
+    private final ListOrdersByStatusUseCase listOrdersByStatusUseCase;
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
@@ -59,5 +63,16 @@ public class OrderController {
     @PatchMapping("/{id}/cancel")
     public OrderResponse cancel(@PathVariable Long id) {
         return cancelOrderUseCase.execute(id);
+    }
+
+    @GetMapping
+    public List<OrderResponse> listByStatus(
+            @RequestParam(required = false) OrderStatus status
+    ) {
+//        if (status == null) {
+//            return listAll(); // opcional depois
+//        }
+
+        return listOrdersByStatusUseCase.execute(status);
     }
 }
