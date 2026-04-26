@@ -6,6 +6,7 @@ import java.time.Instant;
 public record ProductResponse(
         Long id,
         String name,
+        Long companyId,
         String description,
         BigDecimal price,
         boolean active,

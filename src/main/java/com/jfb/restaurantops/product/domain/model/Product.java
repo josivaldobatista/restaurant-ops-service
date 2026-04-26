@@ -32,18 +32,34 @@ public class Product extends BaseEntity {
     @Column(nullable = false)
     private boolean active;
 
-    private Product(String name, String description, BigDecimal price) {
+    @Column(name = "company_id", nullable = false)
+    private Long companyId;
+
+    private Product(String name, String description, BigDecimal price, Long companyId) {
+        validateCompanyId(companyId);
         validateName(name);
         validatePrice(price);
 
+        this.companyId = companyId;
         this.name = normalizeName(name);
         this.description = normalizeDescription(description);
         this.price = price;
         this.active = true;
     }
 
-    public static Product create(String name, String description, BigDecimal price) {
-        return new Product(name, description, price);
+    public static Product create(
+            Long companyId,
+            String name,
+            String description,
+            BigDecimal price
+    ) {
+        return new Product(name, description, price, companyId);
+    }
+
+    private void validateCompanyId(Long companyId) {
+        if (companyId == null) {
+            throw new BusinessException("Company id is required.");
+        }
     }
 
     public void update(String name, String description, BigDecimal price) {

@@ -1,5 +1,6 @@
 package com.jfb.restaurantops.product.application;
 
+import com.jfb.restaurantops.auth.application.AuthenticatedUserService;
 import com.jfb.restaurantops.common.exception.BusinessException;
 import com.jfb.restaurantops.product.api.request.CreateProductRequest;
 import com.jfb.restaurantops.product.api.response.ProductResponse;
@@ -16,14 +17,18 @@ public class CreateProductUseCase {
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
+    private final AuthenticatedUserService authenticatedUserService;
 
     @Transactional
     public ProductResponse execute(CreateProductRequest request) {
-        if (productRepository.existsByNameIgnoreCase(request.name())) {
-            throw new BusinessException("A product with this name already exists.");
+        Long companyId = authenticatedUserService.getCompanyId();
+
+        if (productRepository.existsByNameIgnoreCaseAndCompanyId(request.name(), companyId)) {
+            throw new BusinessException("A product with this name already exists for this company.");
         }
 
         Product product = Product.create(
+                companyId,
                 request.name(),
                 request.description(),
                 request.price()

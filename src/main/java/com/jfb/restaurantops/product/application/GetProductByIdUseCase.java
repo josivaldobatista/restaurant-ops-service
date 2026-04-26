@@ -1,5 +1,6 @@
 package com.jfb.restaurantops.product.application;
 
+import com.jfb.restaurantops.auth.application.AuthenticatedUserService;
 import com.jfb.restaurantops.common.exception.ResourceNotFoundException;
 import com.jfb.restaurantops.product.api.response.ProductResponse;
 import com.jfb.restaurantops.product.domain.model.Product;
@@ -15,10 +16,13 @@ public class GetProductByIdUseCase {
 
     private final ProductRepository productRepository;
     private final ProductMapper productMapper;
+    private final AuthenticatedUserService authenticatedUserService;
 
     @Transactional(readOnly = true)
     public ProductResponse execute(Long id) {
-        Product product = productRepository.findById(id)
+        Long companyId = authenticatedUserService.getCompanyId();
+
+        Product product = productRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found."));
 
         return productMapper.toResponse(product);

@@ -1,45 +1,117 @@
-INSERT INTO products (name, description, price, active, created_at, updated_at)
-VALUES
-    ('X-Burger', 'Hambúrguer artesanal com queijo', 29.90, true, NOW(), NOW()),
-    ('X-Bacon', 'Hambúrguer artesanal com bacon', 34.90, true, NOW(), NOW()),
-    ('Batata Frita', 'Porção individual de batata frita', 14.50, true, NOW(), NOW()),
-    ('Coca-Cola Lata', 'Refrigerante lata 350ml', 6.50, true, NOW(), NOW())
-    ON CONFLICT (LOWER(name)) DO NOTHING;
-
-INSERT INTO service_tables (table_number, capacity, status, created_at, updated_at)
-VALUES
-    (1, 4, 'AVAILABLE', NOW(), NOW()),
-    (2, 4, 'AVAILABLE', NOW(), NOW()),
-    (3, 6, 'AVAILABLE', NOW(), NOW()),
-    (4, 2, 'AVAILABLE', NOW(), NOW())
-    ON CONFLICT (table_number) DO NOTHING;
-
-INSERT INTO orders (service_table_id, status, total_amount, created_at, updated_at)
-VALUES
-    (1, 'OPEN', 59.80, NOW(), NOW());
-
-INSERT INTO order_items (
-    order_id,
-    product_id,
-    product_name,
-    unit_price,
-    quantity,
-    total_price
-)
-SELECT
-    o.id,
-    p.id,
-    p.name,
-    p.price,
-    2,
-    p.price * 2
-FROM orders o
-         JOIN products p ON p.name = 'X-Burger'
-WHERE o.service_table_id = 1
-  AND o.status = 'OPEN'
-  AND NOT EXISTS (
-    SELECT 1
-    FROM order_items oi
-    WHERE oi.order_id = o.id
-      AND oi.product_name = 'X-Burger'
-);
+-- INSERT INTO companies (
+--     name,
+--     document,
+--     plan,
+--     billing_type,
+--     status,
+--     trial_ends_at,
+--     subscription_ends_at,
+--     created_at,
+--     updated_at
+-- )
+-- VALUES (
+--            'Jottas Burger',
+--            '12345678000199',
+--            'PRO',
+--            'TRIAL',
+--            'ACTIVE',
+--            NOW() + INTERVAL '30 days',
+--            NULL,
+--            NOW(),
+--            NOW()
+--        )
+--     ON CONFLICT (document) DO NOTHING;
+--
+-- INSERT INTO products (company_id, name, description, price, active, created_at, updated_at)
+-- SELECT
+--     c.id,
+--     p.name,
+--     p.description,
+--     p.price,
+--     true,
+--     NOW(),
+--     NOW()
+-- FROM companies c
+--          CROSS JOIN (
+--     VALUES
+--         ('X-Burger', 'Hambúrguer artesanal com queijo', 29.90::numeric),
+--         ('X-Bacon', 'Hambúrguer artesanal com bacon', 34.90::numeric),
+--         ('Batata Frita', 'Porção individual de batata frita', 14.50::numeric),
+--         ('Coca-Cola Lata', 'Refrigerante lata 350ml', 6.50::numeric)
+-- ) AS p(name, description, price)
+-- WHERE c.document = '12345678000199'
+--     ON CONFLICT (company_id, LOWER(name)) DO NOTHING;
+--
+-- INSERT INTO service_tables (company_id, table_number, capacity, status, created_at, updated_at)
+-- SELECT
+--     c.id,
+--     t.table_number,
+--     t.capacity,
+--     'AVAILABLE',
+--     NOW(),
+--     NOW()
+-- FROM companies c
+--          CROSS JOIN (
+--     VALUES
+--         (1, 4),
+--         (2, 4),
+--         (3, 6),
+--         (4, 2)
+-- ) AS t(table_number, capacity)
+-- WHERE c.document = '12345678000199'
+--     ON CONFLICT (company_id, table_number) DO NOTHING;
+--
+-- INSERT INTO orders (company_id, service_table_id, status, total_amount, created_at, updated_at)
+-- SELECT
+--     c.id,
+--     st.id,
+--     'OPEN',
+--     59.80,
+--     NOW(),
+--     NOW()
+-- FROM companies c
+--          JOIN service_tables st
+--               ON st.company_id = c.id
+--                   AND st.table_number = 1
+-- WHERE c.document = '12345678000199'
+--   AND NOT EXISTS (
+--     SELECT 1
+--     FROM orders o
+--     WHERE o.company_id = c.id
+--       AND o.service_table_id = st.id
+--       AND o.status = 'OPEN'
+-- );
+--
+-- INSERT INTO order_items (
+--     order_id,
+--     product_id,
+--     product_name,
+--     unit_price,
+--     quantity,
+--     total_price
+-- )
+-- SELECT
+--     o.id,
+--     p.id,
+--     p.name,
+--     p.price,
+--     2,
+--     p.price * 2
+-- FROM companies c
+--          JOIN service_tables st
+--               ON st.company_id = c.id
+--                   AND st.table_number = 1
+--          JOIN orders o
+--               ON o.company_id = c.id
+--                   AND o.service_table_id = st.id
+--                   AND o.status = 'OPEN'
+--          JOIN products p
+--               ON p.company_id = c.id
+--                   AND p.name = 'X-Burger'
+-- WHERE c.document = '12345678000199'
+--   AND NOT EXISTS (
+--     SELECT 1
+--     FROM order_items oi
+--     WHERE oi.order_id = o.id
+--       AND oi.product_id = p.id
+-- );

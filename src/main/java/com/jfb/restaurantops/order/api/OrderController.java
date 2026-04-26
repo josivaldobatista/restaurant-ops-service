@@ -40,9 +40,10 @@ public class OrderController {
     @PostMapping("/{id}/items")
     public OrderResponse addItem(
             @PathVariable Long id,
+            @RequestParam Long companyId,
             @Valid @RequestBody AddItemToOrderRequest request
     ) {
-        return addItemToOrderUseCase.execute(id, request);
+        return addItemToOrderUseCase.execute(id, companyId, request);
     }
 
     @PatchMapping("/{id}/send-to-preparation")

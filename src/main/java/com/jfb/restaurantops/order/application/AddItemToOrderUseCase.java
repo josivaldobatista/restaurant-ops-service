@@ -21,11 +21,11 @@ public class AddItemToOrderUseCase {
     private final OrderMapper orderMapper;
 
     @Transactional
-    public OrderResponse execute(Long orderId, AddItemToOrderRequest request) {
+    public OrderResponse execute(Long orderId, Long companyId, AddItemToOrderRequest request) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found."));
 
-        Product product = productRepository.findById(request.productId())
+        Product product = productRepository.findByIdAndCompanyId(request.productId(), companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found."));
 
         order.addItem(

@@ -7,6 +7,7 @@ CREATE TABLE products
     description VARCHAR(500),
     price       NUMERIC(12, 2)           NOT NULL,
     active      BOOLEAN                  NOT NULL,
+    company_id  BIGINT                   NOT NULL,
     created_at  TIMESTAMP WITH TIME ZONE NOT NULL,
     updated_at  TIMESTAMP WITH TIME ZONE NOT NULL
 );

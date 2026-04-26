@@ -9,9 +9,9 @@ public interface ProductRepository {
 
     Product save(Product product);
 
-    Optional<Product> findById(Long id);
+    Optional<Product> findByIdAndCompanyId(Long id, Long companyId);
 
-    List<Product> findAll();
+    List<Product> findAllByCompanyId(Long companyId);
 
-    boolean existsByNameIgnoreCase(String name);
+    boolean existsByNameIgnoreCaseAndCompanyId(String name, Long companyId);
 }
