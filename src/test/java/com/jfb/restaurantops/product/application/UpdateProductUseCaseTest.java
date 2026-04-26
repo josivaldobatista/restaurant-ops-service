@@ -1,5 +1,6 @@
 package com.jfb.restaurantops.product.application;
 
+import com.jfb.restaurantops.auth.application.AuthenticatedUserService;
 import com.jfb.restaurantops.common.exception.BusinessException;
 import com.jfb.restaurantops.common.exception.ResourceNotFoundException;
 import com.jfb.restaurantops.product.api.request.UpdateProductRequest;
@@ -29,14 +30,19 @@ class UpdateProductUseCaseTest {
     @Mock
     private ProductMapper productMapper;
 
+    @Mock
+    private AuthenticatedUserService authenticatedUserService;
+
     @InjectMocks
     private UpdateProductUseCase updateProductUseCase;
 
     @Test
     void shouldUpdateProduct() {
+        Long companyId = 1L;
         Long productId = 1L;
 
         Product product = Product.create(
+                companyId,
                 "X-Burger",
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90)
@@ -49,17 +55,19 @@ class UpdateProductUseCaseTest {
         );
 
         ProductResponse expectedResponse = new ProductResponse(
-                productId,
-                "X-Bacon",
-                "Hambúrguer com bacon",
-                BigDecimal.valueOf(34.90),
+                1L,
+                "X-Burger",
+                companyId,
+                "Hambúrguer artesanal",
+                BigDecimal.valueOf(29.90),
                 true,
                 Instant.now(),
                 Instant.now()
         );
 
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
-        when(productRepository.existsByNameIgnoreCase("X-Bacon")).thenReturn(false);
+        when(authenticatedUserService.getCompanyId()).thenReturn(companyId);
+        when(productRepository.findByIdAndCompanyId(productId, companyId)).thenReturn(Optional.of(product));
+        when(productRepository.existsByNameIgnoreCaseAndCompanyId("X-Bacon", companyId)).thenReturn(false);
         when(productRepository.save(product)).thenReturn(product);
         when(productMapper.toResponse(product)).thenReturn(expectedResponse);
 
@@ -70,17 +78,20 @@ class UpdateProductUseCaseTest {
         assertThat(product.getDescription()).isEqualTo("Hambúrguer com bacon");
         assertThat(product.getPrice()).isEqualByComparingTo(BigDecimal.valueOf(34.90));
 
-        verify(productRepository).findById(productId);
-        verify(productRepository).existsByNameIgnoreCase("X-Bacon");
+        verify(authenticatedUserService).getCompanyId();
+        verify(productRepository).findByIdAndCompanyId(productId, companyId);
+        verify(productRepository).existsByNameIgnoreCaseAndCompanyId("X-Bacon", companyId);
         verify(productRepository).save(product);
         verify(productMapper).toResponse(product);
     }
 
     @Test
     void shouldUpdateProductKeepingSameName() {
+        Long companyId = 1L;
         Long productId = 1L;
 
         Product product = Product.create(
+                companyId,
                 "X-Burger",
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90)
@@ -93,17 +104,19 @@ class UpdateProductUseCaseTest {
         );
 
         ProductResponse expectedResponse = new ProductResponse(
-                productId,
+                1L,
                 "X-Burger",
-                "Nova descrição",
-                BigDecimal.valueOf(31.90),
+                companyId,
+                "Hambúrguer artesanal",
+                BigDecimal.valueOf(29.90),
                 true,
                 Instant.now(),
                 Instant.now()
         );
 
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
-        when(productRepository.existsByNameIgnoreCase("X-Burger")).thenReturn(true);
+        when(authenticatedUserService.getCompanyId()).thenReturn(companyId);
+        when(productRepository.findByIdAndCompanyId(productId, companyId)).thenReturn(Optional.of(product));
+        when(productRepository.existsByNameIgnoreCaseAndCompanyId("X-Burger", companyId)).thenReturn(true);
         when(productRepository.save(product)).thenReturn(product);
         when(productMapper.toResponse(product)).thenReturn(expectedResponse);
 
@@ -114,14 +127,16 @@ class UpdateProductUseCaseTest {
         assertThat(product.getDescription()).isEqualTo("Nova descrição");
         assertThat(product.getPrice()).isEqualByComparingTo(BigDecimal.valueOf(31.90));
 
-        verify(productRepository).findById(productId);
-        verify(productRepository).existsByNameIgnoreCase("X-Burger");
+        verify(authenticatedUserService).getCompanyId();
+        verify(productRepository).findByIdAndCompanyId(productId, companyId);
+        verify(productRepository).existsByNameIgnoreCaseAndCompanyId("X-Burger", companyId);
         verify(productRepository).save(product);
         verify(productMapper).toResponse(product);
     }
 
     @Test
-    void shouldNotUpdateProductWhenProductDoesNotExist() {
+    void shouldNotUpdateProductWhenProductDoesNotExistForCompany() {
+        Long companyId = 1L;
         Long productId = 99L;
 
         UpdateProductRequest request = new UpdateProductRequest(
@@ -130,23 +145,27 @@ class UpdateProductUseCaseTest {
                 BigDecimal.valueOf(34.90)
         );
 
-        when(productRepository.findById(productId)).thenReturn(Optional.empty());
+        when(authenticatedUserService.getCompanyId()).thenReturn(companyId);
+        when(productRepository.findByIdAndCompanyId(productId, companyId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> updateProductUseCase.execute(productId, request))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Product not found.");
 
-        verify(productRepository).findById(productId);
-        verify(productRepository, never()).existsByNameIgnoreCase(anyString());
+        verify(authenticatedUserService).getCompanyId();
+        verify(productRepository).findByIdAndCompanyId(productId, companyId);
+        verify(productRepository, never()).existsByNameIgnoreCaseAndCompanyId(anyString(), anyLong());
         verify(productRepository, never()).save(any());
         verifyNoInteractions(productMapper);
     }
 
     @Test
-    void shouldNotUpdateProductWhenAnotherProductAlreadyUsesName() {
+    void shouldNotUpdateProductWhenAnotherProductAlreadyUsesNameForCompany() {
+        Long companyId = 1L;
         Long productId = 1L;
 
         Product product = Product.create(
+                companyId,
                 "X-Burger",
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90)
@@ -158,15 +177,17 @@ class UpdateProductUseCaseTest {
                 BigDecimal.valueOf(34.90)
         );
 
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
-        when(productRepository.existsByNameIgnoreCase("X-Bacon")).thenReturn(true);
+        when(authenticatedUserService.getCompanyId()).thenReturn(companyId);
+        when(productRepository.findByIdAndCompanyId(productId, companyId)).thenReturn(Optional.of(product));
+        when(productRepository.existsByNameIgnoreCaseAndCompanyId("X-Bacon", companyId)).thenReturn(true);
 
         assertThatThrownBy(() -> updateProductUseCase.execute(productId, request))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("A product with this name already exists.");
+                .hasMessage("A product with this name already exists for this company.");
 
-        verify(productRepository).findById(productId);
-        verify(productRepository).existsByNameIgnoreCase("X-Bacon");
+        verify(authenticatedUserService).getCompanyId();
+        verify(productRepository).findByIdAndCompanyId(productId, companyId);
+        verify(productRepository).existsByNameIgnoreCaseAndCompanyId("X-Bacon", companyId);
         verify(productRepository, never()).save(any());
         verifyNoInteractions(productMapper);
     }

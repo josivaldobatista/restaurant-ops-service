@@ -1,5 +1,6 @@
 package com.jfb.restaurantops.product.application;
 
+import com.jfb.restaurantops.auth.application.AuthenticatedUserService;
 import com.jfb.restaurantops.common.exception.BusinessException;
 import com.jfb.restaurantops.product.api.request.CreateProductRequest;
 import com.jfb.restaurantops.product.api.response.ProductResponse;
@@ -28,11 +29,16 @@ class CreateProductUseCaseTest {
     @Mock
     private ProductMapper productMapper;
 
+    @Mock
+    private AuthenticatedUserService authenticatedUserService;
+
     @InjectMocks
     private CreateProductUseCase createProductUseCase;
 
     @Test
     void shouldCreateProduct() {
+        Long companyId = 1L;
+
         CreateProductRequest request = new CreateProductRequest(
                 "X-Burger",
                 "Hambúrguer artesanal",
@@ -40,6 +46,7 @@ class CreateProductUseCaseTest {
         );
 
         Product savedProduct = Product.create(
+                companyId,
                 "X-Burger",
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90)
@@ -48,6 +55,7 @@ class CreateProductUseCaseTest {
         ProductResponse expectedResponse = new ProductResponse(
                 1L,
                 "X-Burger",
+                companyId,
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90),
                 true,
@@ -55,7 +63,8 @@ class CreateProductUseCaseTest {
                 Instant.now()
         );
 
-        when(productRepository.existsByNameIgnoreCase("X-Burger")).thenReturn(false);
+        when(authenticatedUserService.getCompanyId()).thenReturn(companyId);
+        when(productRepository.existsByNameIgnoreCaseAndCompanyId("X-Burger", companyId)).thenReturn(false);
         when(productRepository.save(any(Product.class))).thenReturn(savedProduct);
         when(productMapper.toResponse(savedProduct)).thenReturn(expectedResponse);
 
@@ -68,30 +77,36 @@ class CreateProductUseCaseTest {
 
         Product capturedProduct = productCaptor.getValue();
 
+        assertThat(capturedProduct.getCompanyId()).isEqualTo(companyId);
         assertThat(capturedProduct.getName()).isEqualTo("X-Burger");
         assertThat(capturedProduct.getDescription()).isEqualTo("Hambúrguer artesanal");
         assertThat(capturedProduct.getPrice()).isEqualByComparingTo(BigDecimal.valueOf(29.90));
         assertThat(capturedProduct.isActive()).isTrue();
 
-        verify(productRepository).existsByNameIgnoreCase("X-Burger");
+        verify(authenticatedUserService).getCompanyId();
+        verify(productRepository).existsByNameIgnoreCaseAndCompanyId("X-Burger", companyId);
         verify(productMapper).toResponse(savedProduct);
     }
 
     @Test
-    void shouldNotCreateProductWhenNameAlreadyExists() {
+    void shouldNotCreateProductWhenNameAlreadyExistsForCompany() {
+        Long companyId = 1L;
+
         CreateProductRequest request = new CreateProductRequest(
                 "X-Burger",
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90)
         );
 
-        when(productRepository.existsByNameIgnoreCase("X-Burger")).thenReturn(true);
+        when(authenticatedUserService.getCompanyId()).thenReturn(companyId);
+        when(productRepository.existsByNameIgnoreCaseAndCompanyId("X-Burger", companyId)).thenReturn(true);
 
         assertThatThrownBy(() -> createProductUseCase.execute(request))
                 .isInstanceOf(BusinessException.class)
-                .hasMessage("A product with this name already exists.");
+                .hasMessage("A product with this name already exists for this company.");
 
-        verify(productRepository).existsByNameIgnoreCase("X-Burger");
+        verify(authenticatedUserService).getCompanyId();
+        verify(productRepository).existsByNameIgnoreCaseAndCompanyId("X-Burger", companyId);
         verify(productRepository, never()).save(any());
         verifyNoInteractions(productMapper);
     }

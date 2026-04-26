@@ -1,6 +1,7 @@
 package com.jfb.restaurantops.product.domain;
 
 import com.jfb.restaurantops.common.exception.BusinessException;
+import com.jfb.restaurantops.common.test.TestDataFactory;
 import com.jfb.restaurantops.product.domain.model.Product;
 import org.junit.jupiter.api.Test;
 
@@ -10,13 +11,11 @@ import static org.assertj.core.api.Assertions.*;
 
 class ProductTest {
 
+    private static final Long COMPANY_ID = 1L;
+
     @Test
     void shouldCreateActiveProduct() {
-        Product product = Product.create(
-                "X-Burger",
-                "Hambúrguer artesanal",
-                BigDecimal.valueOf(29.90)
-        );
+        Product product = TestDataFactory.product();
 
         assertThat(product.getName()).isEqualTo("X-Burger");
         assertThat(product.getDescription()).isEqualTo("Hambúrguer artesanal");
@@ -26,11 +25,7 @@ class ProductTest {
 
     @Test
     void shouldTrimNameAndDescriptionWhenCreatingProduct() {
-        Product product = Product.create(
-                "  X-Burger  ",
-                "  Hambúrguer artesanal  ",
-                BigDecimal.valueOf(29.90)
-        );
+        Product product = TestDataFactory.product();
 
         assertThat(product.getName()).isEqualTo("X-Burger");
         assertThat(product.getDescription()).isEqualTo("Hambúrguer artesanal");
@@ -39,6 +34,7 @@ class ProductTest {
     @Test
     void shouldSetDescriptionAsNullWhenBlank() {
         Product product = Product.create(
+                COMPANY_ID,
                 "X-Burger",
                 "   ",
                 BigDecimal.valueOf(29.90)
@@ -50,6 +46,7 @@ class ProductTest {
     @Test
     void shouldNotCreateProductWithBlankName() {
         assertThatThrownBy(() -> Product.create(
+                COMPANY_ID,
                 " ",
                 "Descrição",
                 BigDecimal.valueOf(29.90)
@@ -61,6 +58,7 @@ class ProductTest {
     @Test
     void shouldNotCreateProductWithNullPrice() {
         assertThatThrownBy(() -> Product.create(
+                COMPANY_ID,
                 "X-Burger",
                 "Descrição",
                 null
@@ -72,6 +70,7 @@ class ProductTest {
     @Test
     void shouldNotCreateProductWithZeroPrice() {
         assertThatThrownBy(() -> Product.create(
+                COMPANY_ID,
                 "X-Burger",
                 "Descrição",
                 BigDecimal.ZERO
@@ -83,6 +82,7 @@ class ProductTest {
     @Test
     void shouldUpdateProduct() {
         Product product = Product.create(
+                COMPANY_ID,
                 "X-Burger",
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90)
@@ -102,6 +102,7 @@ class ProductTest {
     @Test
     void shouldDeactivateProduct() {
         Product product = Product.create(
+                COMPANY_ID,
                 "X-Burger",
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90)
@@ -115,6 +116,7 @@ class ProductTest {
     @Test
     void shouldNotUpdateInactiveProduct() {
         Product product = Product.create(
+                COMPANY_ID,
                 "X-Burger",
                 "Hambúrguer artesanal",
                 BigDecimal.valueOf(29.90)

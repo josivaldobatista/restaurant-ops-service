@@ -1,6 +1,8 @@
 package com.jfb.restaurantops.order.application;
 
+import com.jfb.restaurantops.auth.application.AuthenticatedUserService;
 import com.jfb.restaurantops.common.exception.ResourceNotFoundException;
+import com.jfb.restaurantops.common.test.TestDataFactory;
 import com.jfb.restaurantops.order.api.request.AddItemToOrderRequest;
 import com.jfb.restaurantops.order.api.response.OrderResponse;
 import com.jfb.restaurantops.order.domain.enums.OrderStatus;
@@ -27,6 +29,8 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 class AddItemToOrderUseCaseTest {
 
+    private static final Long COMPANY_ID = 1L;
+
     @Mock
     private OrderRepository orderRepository;
 
@@ -35,6 +39,9 @@ class AddItemToOrderUseCaseTest {
 
     @Mock
     private OrderMapper orderMapper;
+
+    @Mock
+    private AuthenticatedUserService authenticatedUserService;
 
     @InjectMocks
     private AddItemToOrderUseCase addItemToOrderUseCase;
@@ -46,11 +53,7 @@ class AddItemToOrderUseCaseTest {
 
         Order order = Order.create(1L);
 
-        Product product = Product.create(
-                "X-Burger",
-                "Hambúrguer artesanal",
-                BigDecimal.valueOf(29.90)
-        );
+        Product product = TestDataFactory.product();
         setProductId(product, productId);
 
         AddItemToOrderRequest request = new AddItemToOrderRequest(productId, 2);
@@ -65,8 +68,9 @@ class AddItemToOrderUseCaseTest {
                 Instant.now()
         );
 
+        when(authenticatedUserService.getCompanyId()).thenReturn(COMPANY_ID);
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
-        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.findByIdAndCompanyId(productId, COMPANY_ID)).thenReturn(Optional.of(product));
         when(orderRepository.save(order)).thenReturn(order);
         when(orderMapper.toResponse(order)).thenReturn(expectedResponse);
 
@@ -84,14 +88,11 @@ class AddItemToOrderUseCaseTest {
         assertThat(item.getQuantity()).isEqualTo(2);
         assertThat(item.getTotalPrice()).isEqualByComparingTo(BigDecimal.valueOf(59.80));
 
+        verify(authenticatedUserService).getCompanyId();
         verify(orderRepository).findById(orderId);
-        verify(productRepository).findById(productId);
+        verify(productRepository).findByIdAndCompanyId(productId, COMPANY_ID);
         verify(orderRepository).save(order);
         verify(orderMapper).toResponse(order);
-    }
-
-    private void setProductId(Product product, Long id) {
-        ReflectionTestUtils.setField(product, "id", id);
     }
 
     @Test
@@ -100,12 +101,14 @@ class AddItemToOrderUseCaseTest {
 
         AddItemToOrderRequest request = new AddItemToOrderRequest(10L, 2);
 
+        when(authenticatedUserService.getCompanyId()).thenReturn(COMPANY_ID);
         when(orderRepository.findById(orderId)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> addItemToOrderUseCase.execute(orderId, request))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Order not found.");
 
+        verify(authenticatedUserService).getCompanyId();
         verify(orderRepository).findById(orderId);
         verifyNoInteractions(productRepository);
         verify(orderRepository, never()).save(any());
@@ -113,7 +116,7 @@ class AddItemToOrderUseCaseTest {
     }
 
     @Test
-    void shouldNotAddItemWhenProductDoesNotExist() {
+    void shouldNotAddItemWhenProductDoesNotExistForCompany() {
         Long orderId = 1L;
         Long productId = 99L;
 
@@ -121,16 +124,22 @@ class AddItemToOrderUseCaseTest {
 
         AddItemToOrderRequest request = new AddItemToOrderRequest(productId, 2);
 
+        when(authenticatedUserService.getCompanyId()).thenReturn(COMPANY_ID);
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
-        when(productRepository.findById(productId)).thenReturn(Optional.empty());
+        when(productRepository.findByIdAndCompanyId(productId, COMPANY_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> addItemToOrderUseCase.execute(orderId, request))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessage("Product not found.");
 
+        verify(authenticatedUserService).getCompanyId();
         verify(orderRepository).findById(orderId);
-        verify(productRepository).findById(productId);
+        verify(productRepository).findByIdAndCompanyId(productId, COMPANY_ID);
         verify(orderRepository, never()).save(any());
         verifyNoInteractions(orderMapper);
+    }
+
+    private void setProductId(Product product, Long id) {
+        ReflectionTestUtils.setField(product, "id", id);
     }
 }

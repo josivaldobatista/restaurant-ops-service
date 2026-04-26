@@ -1,5 +1,6 @@
 package com.jfb.restaurantops.order.application;
 
+import com.jfb.restaurantops.auth.application.AuthenticatedUserService;
 import com.jfb.restaurantops.common.exception.ResourceNotFoundException;
 import com.jfb.restaurantops.order.api.request.AddItemToOrderRequest;
 import com.jfb.restaurantops.order.api.response.OrderResponse;
@@ -19,9 +20,12 @@ public class AddItemToOrderUseCase {
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
     private final OrderMapper orderMapper;
+    private final AuthenticatedUserService authenticatedUserService;
 
     @Transactional
-    public OrderResponse execute(Long orderId, Long companyId, AddItemToOrderRequest request) {
+    public OrderResponse execute(Long orderId, AddItemToOrderRequest request) {
+        Long companyId = authenticatedUserService.getCompanyId();
+
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found."));
 

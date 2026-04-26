@@ -40,10 +40,9 @@ public class OrderController {
     @PostMapping("/{id}/items")
     public OrderResponse addItem(
             @PathVariable Long id,
-            @RequestParam Long companyId,
             @Valid @RequestBody AddItemToOrderRequest request
     ) {
-        return addItemToOrderUseCase.execute(id, companyId, request);
+        return addItemToOrderUseCase.execute(id, request);
     }
 
     @PatchMapping("/{id}/send-to-preparation")
@@ -68,12 +67,8 @@ public class OrderController {
 
     @GetMapping
     public List<OrderResponse> listByStatus(
-            @RequestParam(required = false) OrderStatus status
-    ) {
-//        if (status == null) {
-//            return listAll(); // opcional depois
-//        }
-
+            @RequestParam(required = false) OrderStatus status) {
         return listOrdersByStatusUseCase.execute(status);
     }
+
 }
